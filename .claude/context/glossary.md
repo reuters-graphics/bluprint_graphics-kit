@@ -14,7 +14,7 @@ Reuters Graphics- and kit-specific terms. Does not cover generic web or Svelte t
 
 **dotcom** — The reuters.com website. A "dotcom page" is the version of the graphic published at a reuters.com URL. Contrast with _embeds_, which are for media clients.
 
-**embed / embeddable graphic** — An HTML page in `pages/embeds/<lang>/<slug>/` designed to be iframed into a client's website or other dotcom stories. Uses `PymChild` for responsive resizing. All embeds carry a `noindex, nofollow` robots tag.
+**embed / embeddable graphic** — An HTML page in `pages/embeds/<lang>/<slug>/` designed to be iframed into a client's website or other dotcom stories. Uses the `EmbedMetadata` component, which mounts `PymChild` for responsive resizing and adds a `noindex, nofollow, noarchive` robots tag. Create new ones with `pnpm mods:embed` (see `.claude/context/routing.md`).
 
 **embed previewer** — A dev-only page at `/embed-previewer` that wraps an embed in an iframe so developers can preview how it will appear when embedded by clients.
 
@@ -22,7 +22,7 @@ Reuters Graphics- and kit-specific terms. Does not cover generic web or Svelte t
 
 **graphics.thomsonreuters.com** — An S3 bucket used for shareable preview links (`pnpm preview`). Previews are never public and are automatically deleted after the project is published to Sphinx.
 
-**kit mod / mod** — An interactive CLI tool invoked via `pnpm mods`. Mods make structured changes to the project (e.g., switching project type, creating embed pages for AI graphics, exporting static media). They require user input and cannot be run autonomously. Prefer mods over manual file edits for the tasks they cover.
+**kit mod / mod** — A CLI tool invoked via `pnpm mods`. Mods make structured changes to the project (e.g., switching project type, creating embed pages, exporting static media). The `pnpm mods` menu requires user input and cannot be run autonomously; the embed mod can, via `pnpm mods:embed` with all its options. Prefer mods over manual file edits for the tasks they cover.
 
 **media clients** — External news organisations that license Reuters graphics via _Reuters Connect_. They receive embeddable HTML pages and/or static JPG/EPS files packaged by the publisher.
 
@@ -30,7 +30,7 @@ Reuters Graphics- and kit-specific terms. Does not cover generic web or Svelte t
 
 **pages+** — The default project type: publishes both a dotcom page and embeddable graphics. Other types are _embeds-only_ (no indexable dotcom page) and _pages-only_ (no embeds). Switch project type using `pnpm mods`, not by manually restructuring files.
 
-**PymChild** — A component from `@reuters-graphics/graphics-components` that enables responsive iframe resizing for embedded graphics. Must be included in every embed page.
+**PymChild** — A component from `@reuters-graphics/graphics-components` that enables responsive iframe resizing for embedded graphics. Mounted by `EmbedMetadata` on every embed page, so don't add it separately.
 
 **Reuters Connect** — The Reuters service through which media clients discover and download graphics packs (embeds and static assets) from the graphics server.
 

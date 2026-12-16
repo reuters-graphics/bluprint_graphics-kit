@@ -14,6 +14,7 @@
     "build:preview": "PREVIEW=true vite build",
     "diagnose": "npx graphics-publisher diagnose",
     "mods": "tsx ./bin/mods/index.ts mods",
+    "mods:embed": "tsx ./bin/mods/index.ts make-embed",
     "savile": "savile row ./src/statics/images",
     "stories:unconfig": "tsx ./bin/mods/index.ts unconfig-rngs-io",
     "stories:new": "npx rngs-io stories new --template",

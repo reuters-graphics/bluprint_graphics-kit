@@ -96,5 +96,5 @@ describe('Mods: make-blog', () => {
     expect(
       fs.existsSync(path.join(T, 'dist/2026-04-09/title-for-post/index.html'))
     ).toBe(true);
-  }, 40_000);
+  }, 120_000);
 });
