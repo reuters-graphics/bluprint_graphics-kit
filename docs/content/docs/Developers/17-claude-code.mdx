@@ -107,7 +107,7 @@ Some things the context docs are specifically designed to support:
 
 **Styling** — Claude Code knows our design system tokens and will use them correctly. It knows not to invent class names that don't exist and when to reach for fluid spacing vs fixed spacing.
 
-**Embeds and routing** — It understands the `pages/embeds/<lang>/<slug>/` structure, when to use `PymChild`, and how to set the `noindex` robots tag correctly.
+**Embeds and routing** — It understands the `pages/embeds/<lang>/<slug>/` structure and makes new embeds with the [embed mod](/bluprint_graphics-kit/developers/mods/#make-an-embed-page), so you can ask for something like "make a blank English embed called settler-map and wire in my SettlerMap component".
 
 **Translations** — It knows the `locales/` structure, how to connect a translated rngs.io story, and how to set up a translated dotcom page.
 

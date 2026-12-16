@@ -43,7 +43,26 @@ export const registry: ModDescriptor[] = [
     label: 'Make an embed page',
     hint: 'for an ai2svelte graphic or a blank page',
     menu: true,
-    run: (ctx) => makeAiEmbed(ctx),
+    command: {
+      name: 'make-embed',
+      options: [
+        ['--kind', 'blank or ai2svelte; with it, the mod runs without prompts'],
+        ['--locale', 'Language code, e.g. en'],
+        ['--slug', 'Slug for a blank embed, e.g. embed-name'],
+        ['--component', 'ai2svelte component name, e.g. ai-chart'],
+      ],
+    },
+    run: (ctx, opts = {}) => {
+      // mri parses numeric-looking values (e.g. --slug 2024) as numbers.
+      const flag = (name: string) =>
+        opts[name] === undefined ? undefined : String(opts[name]);
+      return makeAiEmbed(ctx, {
+        kind: flag('kind'),
+        locale: flag('locale'),
+        slug: flag('slug'),
+        component: flag('component'),
+      });
+    },
   },
   {
     id: 'project-type',

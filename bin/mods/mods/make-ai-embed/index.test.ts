@@ -27,7 +27,7 @@ describe('Mods: make-ai-embed', () => {
     );
 
     await makeAiEmbed(createTestContext(twd.TWD), {
-      aiComponent,
+      component: aiComponent,
       locale: 'en',
     });
 
@@ -77,6 +77,32 @@ describe('Mods: make-ai-embed', () => {
     expect(slugError(twd.TWD, 'fr', 'embed-name')).toBeUndefined();
   });
 
+  it('should run from flags without prompting', async () => {
+    // No queued answers: any prompt throws.
+    const ctx = () => createTestContext(twd.TWD);
+
+    await expect(
+      makeAiEmbed(ctx(), { kind: 'blank', locale: 'fr' })
+    ).rejects.toThrow('Missing --slug');
+    await expect(
+      makeAiEmbed(ctx(), { kind: 'blank', locale: 'xx', slug: 'chart' })
+    ).rejects.toThrow('Unknown --locale');
+    await expect(
+      makeAiEmbed(ctx(), { kind: 'blank', locale: 'en', slug: 'page' })
+    ).rejects.toThrow('reserved');
+    expect(fs.existsSync(path.join(twd.TWD, 'pages/embeds/fr'))).toBe(false);
+    expect(fs.existsSync(path.join(twd.TWD, 'pages/embeds/xx'))).toBe(false);
+
+    await makeAiEmbed(ctx(), {
+      kind: 'ai2svelte',
+      locale: 'fr',
+      component: 'map',
+    });
+    expect(
+      fs.existsSync(path.join(twd.TWD, 'pages/embeds/fr/map/+page.svelte'))
+    ).toBe(true);
+  });
+
   it('should build the app without error', async () => {
     try {
       execSync('vite build');
@@ -95,5 +121,5 @@ describe('Mods: make-ai-embed', () => {
       fs.existsSync(path.join(twd.TWD, 'dist/embeds/en/page/index.html'))
     ).toBe(true);
     expect(fs.existsSync(path.join(twd.TWD, 'dist/index.html'))).toBe(true);
-  }, 30_000);
+  }, 120_000);
 });

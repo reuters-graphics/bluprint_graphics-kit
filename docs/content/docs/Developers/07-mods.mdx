@@ -70,13 +70,61 @@ Make an embeddable page so a graphic can be published as a media embed. It works
 
 Either way, the embed page is created at `pages/embeds/<locale>/<slug>/`.
 
-<Aside>
-  After creating the embed, add it to your `"embeds"` ArchieML doc using the
-  same `locale` and `slug`. On a blank embed, the graphic block takes its props
-  from that entry: `title`, `description` and `notes` replace the placeholders,
-  `altText` becomes the accessible description, and optional `width` and
-  `textWidth` (for example, `wide`) set its size, defaulting to `normal`.
+A new blank embed looks like this in the embed previewer until you wire in your component and add its entry to the embeds doc:
 
+![A blank embed page with a warning that its embeds doc entry is missing, placeholder title, description and notes, and a dashed box reading "Your graphic goes here"](../../../assets/blank-embed-preview.png)
+
+#### Without prompts
+
+Pass everything as options to skip the questions, which is also how [Claude Code](/bluprint_graphics-kit/developers/claude-code/) runs the mod:
+
+```console
+pnpm mods:embed --kind blank --locale en --slug embed-name
+pnpm mods:embed --kind ai2svelte --locale en --component ai-chart
+```
+
+| Option        | Value                                                                  |
+| ------------- | ---------------------------------------------------------------------- |
+| `--kind`      | `blank` or `ai2svelte`                                                 |
+| `--locale`    | Language code, e.g. `en`                                               |
+| `--slug`      | Blank embeds only: the embed's slug, e.g. `embed-name`                 |
+| `--component` | ai2svelte embeds only: a component in `src/lib/ai2svelte/`, e.g. `map` |
+
+Add `--dry-run` to see which files it would create without writing anything.
+
+#### With Claude Code
+
+Ask for the embed you want in plain English, for example:
+
+```
+Make a blank English embed called settler-map and wire in src/lib/components/SettlerMap.svelte
+```
+
+```
+Make a French embed for the map ai2svelte graphic
+```
+
+Claude Code runs the mod with the right options, puts your component inside the embed's graphic block and gives you the entry to add to your embeds ArchieML doc. It also reminds you to replace the placeholder preview image.
+
+#### Wiring up the embeds doc
+
+After creating the embed, add it to the `[embeds]` list in your embeds ArchieML doc using the same `locale` and `slug`:
+
+```
+[embeds]
+locale: en
+slug: embed-name
+title: Embed title
+description: A short description of the graphic
+notes: Note: Sources and credits
+altText: A description of the graphic for screen readers
+width: wide
+[]
+```
+
+On a blank embed, the graphic block takes its props from that entry: `title`, `description` and `notes` replace the placeholders, `altText` becomes the accessible description, and the optional `width` and `textWidth` set its size, defaulting to `normal`.
+
+<Aside>
   Each embed also needs a preview image at
   `src/statics/images/embeds/<locale>/<slug>.jpg`. For an ai2svelte graphic,
   [export AI statics](#export-ai-statics) to create it. For a blank embed, the

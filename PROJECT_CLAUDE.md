@@ -53,6 +53,7 @@ pnpm pub            # publish the graphics pack already uploaded to the Sphinx G
 pnpm build          # production build, called during upload command
 pnpm build:preview  # preview build, called during preview command
 pnpm mods           # Shortcut CLIs that modify files to add features or change project configuration
+pnpm mods:embed     # Make an embed page without prompts; see .claude/context/routing.md
 pnpm stories:sync   # Runs CLI that syncs local JSON files in locales/ with rngs.io
 pnpm get-google     # Runs CLI that syncs local JSON files in locales/ with Google Docs and Sheets
 pnpm lint           # lint

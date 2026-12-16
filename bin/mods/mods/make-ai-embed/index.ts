@@ -17,6 +17,43 @@ const EMBED_DIR = 'pages/embeds/[locale]/[slug]';
 const SLUG_PLACEHOLDER = 'embed-name';
 
 type EmbedKind = 'ai2svelte' | 'blank';
+const EMBED_KINDS: EmbedKind[] = ['ai2svelte', 'blank'];
+
+const EXAMPLES: Record<EmbedKind, string> = {
+  blank: `pnpm mods:embed --kind blank --locale en --slug ${SLUG_PLACEHOLDER}`,
+  ai2svelte:
+    'pnpm mods:embed --kind ai2svelte --locale en --component ai-chart',
+};
+
+interface EmbedArgs {
+  kind?: string;
+  /** ai2svelte component name (e.g. `map`) or path to its `.svelte` file. */
+  component?: string;
+  locale?: string;
+  slug?: string;
+}
+
+/**
+ * With `kind` passed, the mod runs without prompting (e.g. for an AI agent),
+ * so every value it needs must be passed too.
+ */
+const flagsError = ({ kind, component, locale, slug }: EmbedArgs) => {
+  if (!EMBED_KINDS.includes(kind as EmbedKind))
+    return `--kind must be ${EMBED_KINDS.join(' or ')}. Example: ${EXAMPLES.blank}`;
+  const needed = kind === 'blank' ? { locale, slug } : { locale, component };
+  const missing = Object.entries(needed)
+    .filter(([, value]) => !value)
+    .map(([flag]) => `--${flag}`);
+  if (missing.length)
+    return `Missing ${missing.join(' and ')} for a ${kind} embed. Example: ${EXAMPLES[kind as EmbedKind]}`;
+  if (!LOCALES.some(({ value }) => value === locale))
+    return `Unknown --locale "${locale}". Use one of: ${LOCALES.map(({ value }) => value).join(', ')}`;
+};
+
+const resolveComponent = (root: string, component: string) =>
+  component.endsWith('.svelte') ?
+    path.resolve(root, component)
+  : path.join(root, 'src/lib/ai2svelte', `${component}.svelte`);
 
 /**
  * Why `slug` can't be used for a new embed in `locale`, or `undefined` if it
@@ -73,20 +110,15 @@ const done = (ctx: ModContext, embedDir: string, message: string) => {
   note(message);
 };
 
-export const makeAiEmbed = async (
-  ctx: ModContext,
-  args: {
-    kind?: EmbedKind;
-    aiComponent?: string;
-    locale?: string;
-    slug?: string;
-  } = {}
-) => {
-  if (hasMarker(ctx.root, 'blog')) {
-    ctx.log.error(
+export const makeAiEmbed = async (ctx: ModContext, args: EmbedArgs = {}) => {
+  if (hasMarker(ctx.root, 'blog'))
+    throw new Error(
       'This project has been converted to a blog — embed pages no longer apply.'
     );
-    return;
+
+  if (args.kind) {
+    const error = flagsError(args);
+    if (error) throw new Error(error);
   }
 
   const aiComponents = globSync('*.svelte', {
@@ -94,35 +126,31 @@ export const makeAiEmbed = async (
     absolute: true,
   });
   const kind =
-    args.kind ??
-    (args.aiComponent ? 'ai2svelte' : (
+    (args.kind as EmbedKind) ??
+    (args.component ? 'ai2svelte' : (
       await promptForKind(ctx, aiComponents.length > 0)
     ));
 
   if (kind === 'ai2svelte') {
     const aiComponent =
-      args.aiComponent ??
-      (await ctx.select({
-        message:
-          'Which of these ai2svelte components do you want to create an embed for?',
-        options: aiComponents.map((filePath) => ({
-          label: path.basename(filePath, '.svelte'),
-          value: filePath,
-        })),
-      }));
+      args.component ?
+        resolveComponent(ctx.root, args.component)
+      : await ctx.select({
+          message:
+            'Which of these ai2svelte components do you want to create an embed for?',
+          options: aiComponents.map((filePath) => ({
+            label: path.basename(filePath, '.svelte'),
+            value: filePath,
+          })),
+        });
     const locale = args.locale ?? (await promptForLocale(ctx));
 
-    if (!fs.existsSync(aiComponent)) {
-      ctx.log.error(`ai2svelte component not found: ${aiComponent}`);
-      return;
-    }
+    if (!fs.existsSync(aiComponent))
+      throw new Error(`ai2svelte component not found: ${aiComponent}`);
 
     const aiSlug = slugify(path.basename(aiComponent, '.svelte'));
     const error = slugError(ctx.root, locale, aiSlug);
-    if (error) {
-      ctx.log.error(error);
-      return;
-    }
+    if (error) throw new Error(error);
 
     const pathReplace = { '[locale]': locale, '[slug]': aiSlug };
     ctx.apply([
@@ -157,10 +185,7 @@ export const makeAiEmbed = async (
     }));
 
   const error = slugError(ctx.root, locale, slug);
-  if (error) {
-    ctx.log.error(error);
-    return;
-  }
+  if (error) throw new Error(error);
 
   const blankDir = path.join(templatesDir, 'blank');
   const pathReplace = { '[locale]': locale, '[slug]': slug };

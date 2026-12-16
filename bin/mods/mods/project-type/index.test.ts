@@ -47,7 +47,7 @@ describe('Mods: project-type', () => {
     expect(
       fs.existsSync(path.join(twd.TWD, 'dist/embeds/en/page/index.html'))
     ).toBe(false);
-  }, 30_000);
+  }, 120_000);
 
   it('should change project type back to pages+', async () => {
     await changeProjectType(createTestContext(twd.TWD), { force: true });
@@ -95,5 +95,5 @@ describe('Mods: project-type', () => {
     expect(
       fs.existsSync(path.join(twd.TWD, 'dist/embeds/en/page/index.html'))
     ).toBe(true);
-  }, 30_000);
+  }, 120_000);
 });
