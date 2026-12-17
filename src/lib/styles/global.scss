@@ -2,3 +2,10 @@
 // You can use it to write styles for any elements on pages or embeds
 // and to override any defaults that are part of our house design system.
 @use '@reuters-graphics/graphics-components/scss/mixins' as mixins;
+
+// Page-level rules (html, body, :root) go out here.
+
+// Everything else goes inside this block, so on reuters.com it can't
+// restyle the site's header, footer or ads. A commit check enforces this.
+:where(.reuters-graphics-theme) {
+}

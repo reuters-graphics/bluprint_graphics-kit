@@ -59,7 +59,7 @@
   {#if !isReutersApp(page.url)}
     <SiteFooter />
   {/if}
-</Theme>
 
-<!-- Only visible in dev! -->
-<EmbedPreviewerLink {dev} />
+  <!-- Only visible in dev! -->
+  <EmbedPreviewerLink {dev} />
+</Theme>

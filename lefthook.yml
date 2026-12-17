@@ -2,6 +2,8 @@ pre-commit:
   scripts:
     'precheck-file-size.js':
       runner: node
+    'precheck-global-styles.js':
+      runner: node
   commands:
     prettier:
       glob: '*.{js,css,md,svelte}'

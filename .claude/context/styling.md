@@ -48,4 +48,19 @@ Prefer fluid spacing tokens (prefixed with `f`, e.g. `fmb-3`, `fpy-2`) over fixe
 
 **Global styles** go in `src/lib/styles/global.scss`, already imported across all pages and embeds. Add additional global stylesheets as separate `.scss` files and import them in the specific page that needs them.
 
+**Always write global styles inside a `:where(.reuters-graphics-theme) { … }` block.** On reuters.com the page sits inside the site's header, footer and ads, and a bare selector like `p { … }` would restyle them. Only rules for `html`, `body` and `:root`, or selectors starting with the project's own class or id, may sit outside the block. A pre-commit check (`.lefthook/pre-commit/precheck-global-styles.js`) blocks commits that break this.
+
+```scss
+// src/lib/styles/global.scss
+@use '@reuters-graphics/graphics-components/scss/mixins' as mixins;
+
+:where(.reuters-graphics-theme) {
+  p {
+    @include mixins.fmb-3;
+  }
+}
+```
+
+To change theme values (colours, fonts, type scale), use the `theme` prop on `Theme` in the page, not CSS. Never add styles to `.theme-client-override`; it's reserved for client sites.
+
 Use `:global()` in component styles when targeting elements created by `{@html}` or third-party JS, since Svelte won't scope rules for elements it can't detect statically.

@@ -25,15 +25,31 @@ The graphics design system is a [Tailwind](https://tailwindcss.com/docs/)-like, 
 
 You can write global styles in the `global.scss` stylesheet located in the `src/lib/styles/` directory.
 
+On reuters.com, your page sits inside the site's own header, footer and ads, so a bare selector like `p { … }` would restyle those too. Write your global styles inside the `:where(.reuters-graphics-theme)` block, which only matches content inside the `Theme` component. `:where()` adds no specificity, so your rules still override the default styles without overriding components' own styles.
+
 ```scss
 // src/lib/styles/global.scss
-section.body-text p {
-  color: #666;
-  &.purple {
-    color: purple;
+@use '@reuters-graphics/graphics-components/scss/mixins' as mixins;
+
+:where(.reuters-graphics-theme) {
+  p {
+    line-height: 1.6;
+  }
+
+  section.body-text p {
+    color: var(--theme-colour-text-secondary);
+    &.small {
+      @include mixins.text-xs;
+    }
   }
 }
 ```
+
+Use the theme's CSS variables and the design system's mixins instead of fixed values, so your styles follow the type scale and any changes to the theme. To change the theme's own values, like the accent colour or fonts, use the [`theme` prop](https://reuters-graphics.github.io/graphics-components/?path=/docs/components-theming-theme--docs) on `Theme` in your page.
+
+Rules for `html`, `body` and `:root`, like the page background, go outside the block. So can selectors that start with your own class or id.
+
+A check runs when you commit and blocks the commit if a global stylesheet has a selector that isn't scoped this way, listing the selectors to move.
 
 The graphics kit already imports this stylesheet in all your pages and embeds.
 
